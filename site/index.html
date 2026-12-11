@@ -71,6 +71,8 @@ ol{list-style:none;margin:0;padding:0}
 .why{margin:8px 0 10px;font-size:15px}
 .det{margin:14px 0 4px;display:grid;gap:6px}.det div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:15px}
 .det s{height:12px;background:color-mix(in srgb,var(--k) 18%,var(--bg));border-radius:2px;display:block;text-decoration:none}.det s u{display:block;height:100%;background:var(--k);border-radius:2px}
+.gr{border:0;padding:0;margin:0 0 26px}.gr .row{margin:0 0 8px}.gr legend{padding:0}
+.tag{display:inline-block;border:1.5px solid currentColor;border-radius:4px;padding:0 8px;font-weight:700;font-size:14px;margin-top:6px}.tag.reach{color:var(--st)}.tag.match{color:var(--le)}.tag.safer{color:light-dark(#0d6b7d,#63cbe0)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
 .how{background:var(--panel);padding:44px 0}.how .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:22px}.how p{margin-top:8px}
@@ -93,6 +95,7 @@ footer{background:var(--field);color:#fff;padding:24px 0;font-size:14px}footer p
   <div><label class="lab" for="lev">Qualification</label><select id="lev"><option value="3">Full degree</option><option value="4">Foundation degree, HND and others</option><option value="0">Any</option></select></div>
   <div><label class="lab" for="fnd">Foundation year</label><select id="fnd"><option value="n">Without</option><option value="y">With or optional</option><option value="a">Either</option></select></div>
  </div>
+ <fieldset class="gr"><legend class="lab">Will I get in? Add your real or predicted grades, or skip this.</legend><div class="row" id="grades"></div><p class="soft" id="gpts" aria-live="polite"></p></fieldset>
  <div class="bar"><button class="go" id="begin" disabled>Start the questions</button><span id="cnt" class="soft" aria-live="polite"></span></div>
 </section>
 <section id="ask" hidden></section><section id="duel" hidden></section><section id="res" hidden></section>
@@ -101,10 +104,11 @@ footer{background:var(--field);color:#fff;padding:24px 0;font-size:14px}footer p
  <div><h3>Your answers become an ideal course</h3><p>Each question is one direction, such as practical or theoretical. “Don’t mind” drops that direction completely.</p></div>
  <div><h3>The cards teach it your weights</h3><p>A Bradley–Terry model, the method used to rate players from their wins, learns how much each priority matters. It picks the next pair it is least sure about.</p></div>
  <div><h3>Cosine similarity ranks the courses</h3><p>Your ideal and each course are weighted vectors, and the match is the cosine between them. Survey, entry and earnings scores are ranked within the subject you picked.</p></div>
+ <div><h3>Will I get in?</h3><p>Your UCAS points are compared with students who actually joined. Below the lower quarter is a reach, the middle half is realistic, and the upper quarter is safer. Your grades also become a stripe, so realistic courses rise; drag its slider to zero to ignore them. It is not an offer: check required subjects, tests and interviews on the course page.</p></div>
  <div><h3>What is official data</h3><p>Student survey, earnings, jobs, entry points, drop-out, placements, years abroad, study mode, location and accreditation come from the Discover Uni dataset of 8 December 2026.</p></div>
  <div><h3>What is an estimate</h3><p>Discover Uni does not record teamwork, practical teaching or industry focus. Those three are estimated from the jobs graduates get, placements, survey answers and course titles. About 36% of courses also have a gap filled by a regression model; these are marked.</p></div>
  <div><h3>Where rankings come from</h3><p>UK rank is the average of the Complete, Guardian and Times guides. World rank is the average of QS and THE. Both were read from Wikipedia in December 2026. Unranked colleges score zero here.</p></div>
 </div></div></div>
 <footer><div class="in"><p>Contains data from the <a href="https://www.hesa.ac.uk/data-and-analysis/discover-uni-dataset">Discover Uni dataset</a>, HESA, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, changed: combined, scored and gap-filled. Rankings via <a href="https://en.wikipedia.org/wiki/Rankings_of_universities_in_the_United_Kingdom">Wikipedia</a>, CC BY-SA. Not an official Discover Uni service. Check entry requirements and fees with the university.</p></div></footer>
-<script src="engine.js"></script><script src="data.js"></script><script src="app.js"></script>
+<script src="engine.js?v=2"></script><script src="grades.js?v=2"></script><script src="data.js?v=2"></script><script src="app.js?v=2"></script>
 </body></html>

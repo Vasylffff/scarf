@@ -19,6 +19,14 @@ for f,cols,pop in [('NSS',T+['Q3','Q5','Q9','Q26'],'NSSPOP'),('EMPLOYMENT',['WOR
     c=c.merge(join(f,cols,pop),on=K,how='left')
 tt=c[list(tar)]; c['tariff']=np.where(tt.sum(axis=1)>50,(tt*pd.Series(tar)).sum(axis=1)/tt.sum(axis=1),np.nan)
 c['nss']=c[T].mean(axis=1)
+# 25th / 75th percentile of entrants' UCAS points, interpolated inside each 16-point band
+lo=np.array([0]+[48+16*i for i in range(13)]); hi=np.append(lo[1:],260)
+def quant(row,q):
+    v=np.nan_to_num(row); t=v.sum()
+    if t<=50: return np.nan
+    cum=np.cumsum(v)/t; b=int(np.searchsorted(cum,q)); prev=cum[b-1] if b else 0
+    return lo[b]+(hi[b]-lo[b])*(q-prev)/(cum[b]-prev)
+for q,n in ((.25,'q25'),(.75,'q75')): c[n]=[quant(r,q) for r in tt.values.astype(float)]
 # --- graduate jobs -> hand-scored (teamwork, hands-on, industry) 0..1 : the only judgement table in the build
 J={'Business and public service':(.6,.5,.8),'Elementary':None,'Administrative occ':None,'Sales occ':None,'Customer service':None,'Secretarial':None,'Managers':(.8,.5,.9),'Teaching Prof':(.8,.6,.3),'Business, Research':(.5,.3,.7),'Finance Prof':(.4,.3,1),'Science, engineering':(.6,.8,.6),'Artistic':(.3,.8,.7),'Information Tech':(.5,.6,1),'Skilled trades':(.4,1,.8),'Welfare and housing':(.8,.7,.3),'Teaching and Childcare S':(.8,.7,.3),'Natural and social':(.4,.4,.0),'Media Prof':(.6,.5,.8),'Leisure':(.7,.8,.7),'Engineering prof':(.7,.7,.9),'Caring':(.9,.9,.3),'Process':None,'Protective':(1,.9,.3),'Web and':(.4,.8,1),'Architects':(.7,.7,.9),'Business and Financial P':(.8,.4,1),'Sports':(.8,1,.6),'Conservation':(.5,.6,.3),'Quality':(.4,.4,.8),'Legal':(.3,.2,.6),'Design occ':(.3,.9,.9),'Therapy':(.8,.9,.3),'Teaching and Childcare A':(.8,.7,.3),'Other Health':(.8,.9,.3),'Nursing':(1,1,.3),'Welfare P':(.7,.7,.2),'Health assoc':(.9,.9,.3),'Other Educ':(.6,.4,.2),'Animal care':(.6,1,.5),'Research and Dev':(.4,.3,.0),'Librar':(.2,.3,.2),'Medical Pr':(.9,.8,.3),'Veterinary':(.8,.9,.4),'Veterinarians':(.7,.9,.4),'Community':(.6,.7,.3)}
 def js(j):
@@ -120,7 +128,7 @@ lines=[]
 for i,r in enumerate(c.itertuples(index=False)):
     vec=''.join(cl36(round(x)) for x in d.values[i])
     f=lambda n: r[c.columns.get_loc(n)]
-    lines.append('\t'.join([re.sub(r'\s+',' ',f('TITLE')),A.get(f('KISAIMCODE'),''),str(pi[f('prov')]),f('PUBUKPRN'),f('KISCOURSEID'),f('KISMODE')[1],f('KISLEVEL')[1],f('FOUNDATION'),','.join(str(S.index(x)) for x in f('g')),str(Rg.index(f('reg')) if f('reg')==f('reg') else -1),str(Ct.index(f('city')) if f('city')==f('city') else -1),vec,np.base_repr(int(est.iloc[i]),36),o(f('GOINSTMED')),o(f('nss')),o(f('tariff')),o(f('WORKSTUDY')),o(f('UCONT'))]))
+    lines.append('\t'.join([re.sub(r'\s+',' ',f('TITLE')),A.get(f('KISAIMCODE'),''),str(pi[f('prov')]),f('PUBUKPRN'),f('KISCOURSEID'),f('KISMODE')[1],f('KISLEVEL')[1],f('FOUNDATION'),','.join(str(S.index(x)) for x in f('g')),str(Rg.index(f('reg')) if f('reg')==f('reg') else -1),str(Ct.index(f('city')) if f('city')==f('city') else -1),vec,np.base_repr(int(est.iloc[i]),36),o(f('GOINSTMED')),o(f('nss')),o(f('tariff')),o(f('WORKSTUDY')),o(f('UCONT')),o(f('q25')),o(f('q75'))]))
 N={'CAH01':'Medicine and dentistry','CAH02':'Nursing, pharmacy and allied health','CAH03':'Biology and sport science','CAH04':'Psychology','CAH05':'Veterinary sciences','CAH06':'Agriculture and food','CAH07':'Physics, chemistry and physical sciences','CAH09':'Mathematics and statistics','CAH10':'Engineering and technology','CAH11':'Computing and AI','CAH13':'Architecture and planning','CAH15':'Economics, politics and social sciences','CAH16':'Law','CAH17':'Business and management','CAH19':'Languages and literature','CAH20':'History, philosophy and religion','CAH22':'Education and teaching','CAH23':'Combined and general studies','CAH24':'Media and journalism','CAH25':'Art, design and performance','CAH26':'Geography and environment'}
 meta=dict(dims=dims,subj=[N[x] for x in S],prov=prov,reg=Rg,city=Ct)
 os.makedirs('site',exist_ok=True)

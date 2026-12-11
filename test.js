@@ -16,3 +16,13 @@ show('CS Russell>>placement vs placement>>Russell','Computing and AI',{russell:0
 show('Law part-time city','Law',{parttime:1,city:1,support:1});
 show('History theory solo science','History, philosophy and religion',{practical:0,team:0,industry:0,uk:1});
 let t=Date.now();const X=E.scale(R,M.dims);E.rank(R,X,D,{0:1,1:1,2:1,4:1,5:0},{0:1,1:1,2:1,4:1,5:1});console.log('\nfull rank ms',Date.now()-t);
+// Grades
+const G=require('./site/grades.js');
+A.equal(G.points({type:'alevel',vals:['A*','A','A']}),152);A.equal(G.points({type:'alevel',vals:['A','A','A','','A']}),168);A.equal(G.points({type:'btec',vals:['DDD']}),144);A.equal(G.points({type:'alevel',vals:[]}),null);A.equal(G.points({type:'points',vals:['abc']}),null);A.equal(G.points({type:'ib',vals:['7','6','6','6','5','5']}),56+48+48+24+16+16);
+A.equal(G.chance({q25:120,q75:150},119),'reach');A.equal(G.chance({q25:120,q75:150},120),'match');A.equal(G.chance({q25:120,q75:150},150),'safer');A.equal(G.chance({q25:null,q75:null},150),'none');A.equal(G.chance({q25:1,q75:2},null),'');
+A(R.every(r=>(r.q25==null)===(r.q75==null)&&(r.q25==null||r.q25<=r.q75)));
+for(const p of [96,120,152,168]){const n={};R.forEach(r=>{const c=G.chance(r,p);n[c]=(n[c]||0)+1});console.log('points',p,n)}
+A.equal(G.fit({q25:120,q75:150},135),1);A(Math.abs(G.fit({q25:120,q75:150},120)-.7)<1e-9);A(Math.abs(G.fit({q25:120,q75:150},100)-.35)<1e-9);A.equal(G.fit({q25:120,q75:150},70),0);A.equal(G.fit({q25:null,q75:null},120),.5);A.equal(G.fit({q25:120,q75:120},120),1);
+{const s=M.subj.indexOf('Computing and AI'),pool=R.filter(r=>r.subj.includes(s)&&r.found<2&&r.level==3),D2=[...M.dims,'grades'],id={[ix('placement')]:1,[ix('industry')]:1,[ix('russell')]:1},w={[ix('placement')]:.4,[ix('industry')]:.3,[ix('russell')]:.2},old=E.scale(pool,M.dims);
+ for(const p of [96,136,168]){const X=E.scale(pool,D2,r=>G.fit(r,p));for(let i=0;i<pool.length;i++)for(let d=0;d<D;d++)A.equal(X[i*D2.length+d],old[i*D+d]);
+  const c=L=>L.slice(0,50).filter(o=>G.chance(o.r,p)==='reach').length,a=E.rank(pool,X,D2.length,id,w),b=E.rank(pool,X,D2.length,{...id,[D]:1},{...w,[D]:.3});A(c(b)<=c(a));console.log('reach courses in the top 50 at',p,'points: without grades',c(a),'with grades',c(b));}}

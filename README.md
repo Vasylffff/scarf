@@ -4,7 +4,7 @@ Open `site/index.html` (no server needed). Rebuild: put the HESA CSVs in `data/r
 - `site/engine.js` Bradley-Terry weights + weighted cosine similarity.
 - Estimated, not official: practical, teamwork, industry. The hand-scored job table is `J` in `build.py`.
 
-Live: https://vasylffff.github.io/scarf/ (the `gh-pages` branch is the `site/` folder).
+Live: https://vasylffff.github.io/scarf/ (the `gh-pages` branch is the `site/` folder). QR code: `scarf-qr.png`, `scarf-qr-black.png`, `scarf-qr.svg`.
 Publish an update: commit, then `git push origin main` and `git push origin $(git subtree split --prefix site main):refs/heads/gh-pages --force`.
 
 Contains data from the [Discover Uni dataset](https://www.hesa.ac.uk/data-and-analysis/discover-uni-dataset), HESA, CC BY 4.0, changed. Rankings via Wikipedia, CC BY-SA. Built with Claude's help.
