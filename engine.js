@@ -10,20 +10,21 @@ function parse(rowsText){
     const f=line.split('\t'),v=f[11],a=new Uint8Array(v.length/2);
     for(let i=0;i<a.length;i++)a[i]=parseInt(v.substr(i*2,2),36);
     const n=x=>x===''?null:+x;
-    rows.push({title:f[0],aim:f[1],p:+f[2],ukprn:f[3],id:f[4],mode:+f[5],level:+f[6],found:+f[7],subj:f[8].split(',').map(Number),reg:+f[9],city:+f[10],v:a,est:parseInt(f[12],36),salary:n(f[13]),nss:n(f[14]),tariff:n(f[15]),work:n(f[16]),cont:n(f[17])});
+    rows.push({title:f[0],aim:f[1],p:+f[2],ukprn:f[3],id:f[4],mode:+f[5],level:+f[6],found:+f[7],subj:f[8].split(',').map(Number),reg:+f[9],city:+f[10],v:a,est:parseInt(f[12],36),salary:n(f[13]),nss:n(f[14]),tariff:n(f[15]),work:n(f[16]),cont:n(f[17]),q25:n(f[18]),q75:n(f[19])});
   }
   return rows;
 }
 
 /* Re-rank survey/outcome scores inside the chosen pool, so "high salary" means high for this subject. */
-function scale(pool,dims){
+/* extra(row) fills any dimension that is not stored with the course, such as the fit with the student's grades. */
+function scale(pool,dims,extra){
   const n=pool.length,D=dims.length,X=new Float32Array(n*D);
   for(let d=0;d<D;d++){
     if(POOLED.has(dims[d])&&n>=40){
       const c=new Float64Array(102);for(const r of pool)c[r.v[d]+1]++;
       for(let i=1;i<102;i++)c[i]+=c[i-1];
       for(let i=0;i<n;i++){const q=pool[i].v[d];X[i*D+d]=(c[q]+c[q+1])/2/n;}
-    }else for(let i=0;i<n;i++)X[i*D+d]=pool[i].v[d]/100;
+    }else for(let i=0;i<n;i++)X[i*D+d]=d<pool[i].v.length?pool[i].v[d]/100:extra(pool[i]);
   }
   return X;
 }
@@ -80,9 +81,9 @@ function cosine(X,off,ideal,w){
 function rank(pool,X,D,ideal,w){
   return pool.map((r,i)=>({r,i,s:cosine(X,i*D,ideal,w)})).sort((a,b)=>b.s-a.s||(b.r.nss||0)-(a.r.nss||0));
 }
-/* course-to-course similarity on all dimensions, centred */
-function similar(pool,X,D,i){
-  const sc=j=>{let a=0,b=0,c=0;for(let d=0;d<D;d++){const x=X[i*D+d]-.5,y=X[j*D+d]-.5;a+=x*y;b+=x*x;c+=y*y;}return a/Math.sqrt(b*c||1);};
+/* course-to-course similarity on the first N dimensions, centred */
+function similar(pool,X,D,i,N=D){
+  const sc=j=>{let a=0,b=0,c=0;for(let d=0;d<N;d++){const x=X[i*D+d]-.5,y=X[j*D+d]-.5;a+=x*y;b+=x*x;c+=y*y;}return a/Math.sqrt(b*c||1);};
   return pool.map((r,j)=>({r,i:j,s:sc(j)})).filter(o=>o.r.p!==pool[i].p).sort((a,b)=>b.s-a.s);
 }
 const api={parse,scale,bradleyTerry,nextPair,cosine,rank,similar,POOLED};
